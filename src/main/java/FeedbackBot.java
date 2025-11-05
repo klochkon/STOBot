@@ -1,43 +1,146 @@
+import DAO.FeedbackDao;
+import DAO.UserDao;
+import DTO.AnalysisResultDTO;
+import Enums.FeedbackMood;
+import config.PropertiesReader;
+import entity.FeedbackEntity;
+import entity.TelegramUser;
+import lombok.RequiredArgsConstructor;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import service.GoogleSheetsService;
+import service.OpenAIService;
+import service.TrelloService;
 
+
+import static Enums.ConversationState.*;
+
+
+@RequiredArgsConstructor
 public class FeedbackBot extends TelegramLongPollingBot {
+    private final String botToken;
+    private final UserDao userDao;
+    private final FeedbackDao feedbackDao;
+    private final OpenAIService openAIService;
+    private final TrelloService trelloService;
+    private final GoogleSheetsService googleSheetsService;
 
-    // Цей метод викликається, коли бот отримує нове повідомлення (Update)
     @Override
     public void onUpdateReceived(Update update) {
         if (update.hasMessage() && update.getMessage().hasText()) {
             String messageText = update.getMessage().getText();
             long chatId = update.getMessage().getChatId();
+            TelegramUser user = userDao.findById(chatId).orElseGet(() -> {
+                TelegramUser newUser = new TelegramUser();
+                newUser.setChatId(chatId);
+                newUser.setConversationState(AWAITING_ROLE);
+                userDao.save(newUser);
+                return newUser;
+            });
 
-            System.out.println("New message from chat " + chatId + ": " + messageText);
+            if (messageText.equals("/start")) {
+                SendMessage message = new SendMessage();
+                message.setChatId(chatId);
+                switch (user.getConversationState()) {
+                    case AWAITING_ROLE -> {
+                        message.setText("Welcome! Please type your role)");
+                    }
+                    case AWAITING_BRANCH -> {
+                        message.setText("Fine! Now please type your branch)");
+                    }
+                    case CONVERSATION_STARTED -> {
+                        message.setText("Welcome back! Enter feedback, please)");
+                    }
+                }
+                try {
+                    execute(message);
+                } catch (TelegramApiException e) {
+                    e.printStackTrace();
+                }
+            }
 
-            // Поки що просто відповідаємо те ж саме
-            SendMessage message = new SendMessage();
-            message.setChatId(chatId);
-            message.setText("You said: " + messageText);
+            else {
+                switch (user.getConversationState()) {
+                    case AWAITING_ROLE -> {
+                        user.setRole(messageText);
+                        user.setConversationState(AWAITING_BRANCH);
+                        userDao.save(user);
 
-            try {
-                execute(message); // Надсилаємо відповідь
-            } catch (TelegramApiException e) {
-                e.printStackTrace();
+                        SendMessage message = new SendMessage();
+                        message.setChatId(chatId);
+                        message.setText("Great! Now please type your branch)");
+                        try {
+                            execute(message);
+                        } catch (TelegramApiException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    case AWAITING_BRANCH -> {
+                        user.setBranch(messageText);
+                        user.setConversationState(CONVERSATION_STARTED);
+                        userDao.save(user);
+
+                        SendMessage message = new SendMessage();
+                        message.setChatId(chatId);
+                        message.setText("Awesome! Now you can enter your feedback)");
+                        try {
+                            execute(message);
+                        } catch (TelegramApiException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    case CONVERSATION_STARTED -> {
+                        try {
+                            // I exceeded my current quota for free tries OpenAI API))
+                          //  AnalysisResultDTO analysisResult = openAIService.analysisFeedback(messageText);
+                            AnalysisResultDTO analysisResult = AnalysisResultDTO.builder()
+                                    .feedbackMood(FeedbackMood.NEGATIVE)
+                                    .criticality(5)
+                                    .suggestion("suggestion text")
+                                    .build();
+
+                            FeedbackEntity feedback = FeedbackEntity.builder()
+                                    .user(user)
+                                    .feedbackText(messageText)
+                                    .feedbackMood(analysisResult.getFeedbackMood())
+                                    .criticality(analysisResult.getCriticality())
+                                    .suggestion(analysisResult.getSuggestion())
+                                    .build();
+
+                            if (feedback.getCriticality() >= 4) {
+                                trelloService.createCard(feedback);
+                            }
+                            googleSheetsService.appendRow(feedback);
+                            feedbackDao.save(feedback);
+
+                            SendMessage message = new SendMessage();
+                            message.setChatId(chatId);
+
+                            try {
+                                execute(message);
+                            } catch (TelegramApiException e) {
+                                e.printStackTrace();
+                            }
+
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                }
             }
         }
     }
 
-    // Повертаємо ім'я бота, яке ми вказали в @BotFather
+
     @Override
     public String getBotUsername() {
-        // Потрібно буде завантажити з properties
-        return "YourBotUsername";
+        return PropertiesReader.get("telegram.bot.username");
     }
 
-    // Повертаємо токен бота
     @Override
     public String getBotToken() {
-        // Потрібно буде завантажити з properties
-        return "YOUR_TELEGRAM_BOT_TOKEN";
+        return PropertiesReader.get("telegram.bot.token");
     }
 }

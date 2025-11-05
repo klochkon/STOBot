@@ -1,5 +1,6 @@
 package entity;
 
+import Enums.ConversationState;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,4 +23,5 @@ public class TelegramUser {
     @Enumerated(EnumType.STRING)
     @Column(name = "conversation_state")
     private ConversationState conversationState;
+
 }

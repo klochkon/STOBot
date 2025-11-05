@@ -1,12 +1,17 @@
 package entity;
 
+import Enums.FeedbackMood;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Builder
 @Entity
 @Table(name = "feedbacks")
 @Data
+@AllArgsConstructor
 @NoArgsConstructor
 public class FeedbackEntity {
 
@@ -23,7 +28,7 @@ public class FeedbackEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "feedback_mood")
-    private FeedbackMood FeedbackMood;
+    private FeedbackMood feedbackMood;
 
     @Column(name = "criticality")
     private int criticality;

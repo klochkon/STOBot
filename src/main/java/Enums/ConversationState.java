@@ -1,4 +1,4 @@
-package entity;
+package Enums;
 
 public enum ConversationState {
     AWAITING_ROLE,
