@@ -12,7 +12,8 @@ public class PropertiesReader {
                 .getResourceAsStream("application.properties")) {
 
             if (input == null) {
-                System.err.println("FATAL ERROR: Unable to find application.properties");
+                System.err.println("!!! FATAL: Unable to find application.properties");
+                throw new RuntimeException("application.properties not found");
             }
 
             properties.load(input);

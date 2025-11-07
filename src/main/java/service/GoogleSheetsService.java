@@ -57,11 +57,8 @@
 
 
             public void appendRow(FeedbackEntity feedback) throws IOException {
-                System.out.println(1);
 
-                System.out.println(4);
                 try {
-                    System.out.println(5);
                     List<Object> newRow = List.of(
                             feedback.getUser().getRole(),
                             feedback.getUser().getBranch(),
