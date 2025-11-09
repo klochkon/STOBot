@@ -1,6 +1,6 @@
-package service;
+package com.bot.testTask.service;
 
-import entity.FeedbackEntity;
+import com.bot.testTask.entity.FeedbackEntity;
 import kong.unirest.Unirest;
 import lombok.RequiredArgsConstructor;
 

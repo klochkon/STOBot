@@ -1,6 +1,6 @@
-package DAO;
+package com.bot.testTask.DAO;
 
-import entity.TelegramUser;
+import com.bot.testTask.entity.TelegramUser;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 

@@ -1,21 +1,23 @@
-import DAO.FeedbackDao;
-import DAO.UserDao;
-import DTO.AnalysisResultDTO;
-import Enums.FeedbackMood;
-import config.PropertiesReader;
-import entity.FeedbackEntity;
-import entity.TelegramUser;
+package com.bot.testTask;
+
+import com.bot.testTask.DAO.FeedbackDao;
+import com.bot.testTask.DAO.UserDao;
+import com.bot.testTask.DTO.AnalysisResultDTO;
+import com.bot.testTask.Enums.FeedbackMood;
+import com.bot.testTask.config.PropertiesReader;
+import com.bot.testTask.entity.FeedbackEntity;
+import com.bot.testTask.entity.TelegramUser;
 import lombok.RequiredArgsConstructor;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import service.GoogleSheetsService;
-import service.OpenAIService;
-import service.TrelloService;
+import com.bot.testTask.service.GoogleSheetsService;
+import com.bot.testTask.service.OpenAIService;
+import com.bot.testTask.service.TrelloService;
 
 
-import static Enums.ConversationState.*;
+import static com.bot.testTask.Enums.ConversationState.*;
 
 
 @RequiredArgsConstructor
@@ -117,6 +119,7 @@ public class FeedbackBot extends TelegramLongPollingBot {
 
                             SendMessage message = new SendMessage();
                             message.setChatId(chatId);
+                            message.setText("Thank you for your feedback! It has been recorded)");
 
                             try {
                                 execute(message);

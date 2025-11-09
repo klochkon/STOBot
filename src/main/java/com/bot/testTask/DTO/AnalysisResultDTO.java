@@ -1,6 +1,6 @@
-package DTO;
+package com.bot.testTask.DTO;
 
-import Enums.FeedbackMood;
+import com.bot.testTask.Enums.FeedbackMood;
 import lombok.Builder;
 import lombok.Data;
 

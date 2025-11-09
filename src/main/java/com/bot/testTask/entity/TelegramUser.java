@@ -1,6 +1,6 @@
-package entity;
+package com.bot.testTask.entity;
 
-import Enums.ConversationState;
+import com.bot.testTask.Enums.ConversationState;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;

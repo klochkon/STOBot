@@ -1,4 +1,4 @@
-package Enums;
+package com.bot.testTask.Enums;
 
 public enum FeedbackMood {
     NEGATIVE,

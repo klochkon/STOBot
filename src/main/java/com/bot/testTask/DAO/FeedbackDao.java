@@ -1,8 +1,7 @@
-package DAO;
+package com.bot.testTask.DAO;
 
-import entity.FeedbackEntity;
+import com.bot.testTask.entity.FeedbackEntity;
 import jakarta.persistence.EntityManager;
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 
 

@@ -6,17 +6,7 @@
 
     <persistence-unit name="feedback-bot-pu">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-        <class>entity.TelegramUser</class>
-        <class>entity.FeedbackEntity</class>
-
-        <properties>
-            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/TestTask"/>
-            <property name="jakarta.persistence.jdbc.user" value="postgres"/>
-            <property name="jakarta.persistence.jdbc.password" value="2108"/>
-            <property name="hibernate.hbm2ddl.auto" value="update"/>
-            <property name="hibernate.show_sql" value="true"/>
-            <property name="hibernate.format_sql" value="true"/>
-        </properties>
+        <class>com.bot.testTask.entity.TelegramUser</class>
+        <class>com.bot.testTask.entity.FeedbackEntity</class>
     </persistence-unit>
 </persistence>

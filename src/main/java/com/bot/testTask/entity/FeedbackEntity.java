@@ -1,6 +1,6 @@
-package entity;
+package com.bot.testTask.entity;
 
-import Enums.FeedbackMood;
+import com.bot.testTask.Enums.FeedbackMood;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
